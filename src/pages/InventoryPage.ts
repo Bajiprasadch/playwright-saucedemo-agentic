@@ -41,7 +41,7 @@ export class InventoryPage extends BasePage {
     const card = this.page.locator('[data-test="inventory-item"]', {
       hasText: productName,
     });
-    return card.getByRole('button');
+    return card.locator('button');
   }
 
   async addItemByName(productName: string): Promise<void> {

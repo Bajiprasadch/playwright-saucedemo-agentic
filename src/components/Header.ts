@@ -5,11 +5,10 @@ export class Header {
   readonly logoutLink: Locator;
 
   constructor(private readonly page: Page) {
-    this.burgerMenuButton = page.locator('#react-burger-menu-btn');
-    this.logoutLink = page.locator('[data-test="logout-sidebar-link"]');
+    this.burgerMenuButton = page.getByRole('button', { name: 'Open Menu' });
+    this.logoutLink = page.getByTestId('logout-sidebar-link');
   }
 
-  // Open the sidebar menu and click Logout
   async logout(): Promise<void> {
     await this.burgerMenuButton.click();
     await this.logoutLink.click();

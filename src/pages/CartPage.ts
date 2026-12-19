@@ -7,8 +7,8 @@ export class CartPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.cartItemNames = page.locator('[data-test="inventory-item-name"]');
-    this.checkoutButton = page.locator('[data-test="checkout"]');
+    this.cartItemNames = page.getByTestId('inventory-item-name');
+    this.checkoutButton = page.getByTestId('checkout');
   }
 
   async open(): Promise<void> {

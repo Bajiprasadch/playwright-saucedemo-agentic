@@ -11,12 +11,12 @@ export class InventoryPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.inventoryItems = page.locator('[data-test="inventory-item"]');
-    this.itemNames = page.locator('[data-test="inventory-item-name"]');
-    this.itemPrices = page.locator('[data-test="inventory-item-price"]');
-    this.sortDropdown = page.locator('[data-test="product-sort-container"]');
-    this.cartBadge = page.locator('[data-test="shopping-cart-badge"]');
-    this.cartLink = page.locator('[data-test="shopping-cart-link"]');
+    this.inventoryItems = page.getByTestId('inventory-item');
+    this.itemNames = page.getByTestId('inventory-item-name');
+    this.itemPrices = page.getByTestId('inventory-item-price');
+    this.sortDropdown = page.getByTestId('product-sort-container');
+    this.cartBadge = page.getByTestId('shopping-cart-badge');
+    this.cartLink = page.getByTestId('shopping-cart-link');
   }
 
   async open(): Promise<void> {
@@ -37,24 +37,19 @@ export class InventoryPage extends BasePage {
     return texts.map((text) => parseFloat(text.replace('$', '').trim()));
   }
 
+  // Matches ONLY the action button (never the image/title links with role="button")
   getItemButton(productName: string): Locator {
-    const card = this.page.locator('[data-test="inventory-item"]', {
-      hasText: productName,
-    });
-    return card.locator('button');
+    const card = this.inventoryItems.filter({ hasText: productName });
+    return card.getByRole('button', { name: /Add to cart|Remove/i });
   }
 
   async addItemByName(productName: string): Promise<void> {
-    const card = this.page.locator('[data-test="inventory-item"]', {
-      hasText: productName,
-    });
+    const card = this.inventoryItems.filter({ hasText: productName });
     await card.getByRole('button', { name: /Add to cart/i }).click();
   }
 
   async removeItemByName(productName: string): Promise<void> {
-    const card = this.page.locator('[data-test="inventory-item"]', {
-      hasText: productName,
-    });
+    const card = this.inventoryItems.filter({ hasText: productName });
     await card.getByRole('button', { name: /Remove/i }).click();
   }
 

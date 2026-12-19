@@ -23,7 +23,7 @@ test.describe('Auth Smoke @smoke @auth', () => {
       // Web-first auto-retrying assertion verifying redirect URL
       await expect(page).toHaveURL(/\/inventory\.html/);
       // Soft-assert the Products heading on the same page
-      await expect.soft(page.locator('[data-test="title"]')).toHaveText('Products');
+      await expect.soft(page.getByTestId('title')).toHaveText('Products');
     });
   });
 

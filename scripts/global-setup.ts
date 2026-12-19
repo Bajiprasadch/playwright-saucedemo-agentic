@@ -1,69 +1,35 @@
-import { request, FullConfig } from '@playwright/test';
+import { chromium, FullConfig } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 
-async function authenticateViaApi(
-  apiBaseURL: string,
-  baseURL: string,
-  loginEndpoint: string,
-  username: string,
-  password: string,
-  outputPath: string
-): Promise<void> {
-  const apiContext = await request.newContext({ baseURL: apiBaseURL });
-  const response = await apiContext.post(loginEndpoint, {
-    data: { username, password },
-  });
-
-  if (!response.ok()) {
-    throw new Error(`API login failed for ${username}: ${response.status()} ${await response.text()}`);
-  }
-
-  const state = await apiContext.storageState();
-  const body = await response.json().catch(() => ({}));
-  const token = body?.token || body?.accessToken || body?.data?.token;
-
-  if (token) {
-    state.origins = [
-      {
-        origin: baseURL,
-        localStorage: [{ name: 'auth_token', value: String(token) }],
-      },
-    ];
-  }
-
-  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, JSON.stringify(state, null, 2));
-  await apiContext.dispose();
-}
-
 export default async function globalSetup(config: FullConfig): Promise<void> {
   const baseURL = config.projects[0]?.use?.baseURL || process.env.BASE_URL;
-  const apiBaseURL = process.env.API_BASE_URL || baseURL;
-  const loginEndpoint = process.env.AUTH_LOGIN_ENDPOINT || '/api/auth/login';
+  const username = process.env.USER_USERNAME;
+  const password = process.env.USER_PASSWORD;
 
-  if (!baseURL || !process.env.ADMIN_USERNAME || !process.env.USER_USERNAME) {
-    console.warn('Skipping API auth setup: BASE_URL or credentials not set in .env');
-    return;
+  if (!baseURL || !username || !password) {
+    throw new Error(
+      'Missing BASE_URL, USER_USERNAME, or USER_PASSWORD in environment / GitHub Secrets.'
+    );
   }
 
   const authDir = path.resolve(__dirname, '../playwright/.auth');
+  fs.mkdirSync(authDir, { recursive: true });
 
-  await authenticateViaApi(
-    apiBaseURL!,
-    baseURL,
-    loginEndpoint,
-    process.env.ADMIN_USERNAME,
-    process.env.ADMIN_PASSWORD || '',
-    path.join(authDir, 'admin.json')
-  );
+  // Launch headless Chromium once to create the reusable logged-in session
+  const browser = await chromium.launch();
+  const context = await browser.newContext({ baseURL });
+  const page = await context.newPage();
 
-  await authenticateViaApi(
-    apiBaseURL!,
-    baseURL,
-    loginEndpoint,
-    process.env.USER_USERNAME,
-    process.env.USER_PASSWORD || '',
-    path.join(authDir, 'user.json')
-  );
+  await page.goto('/');
+  await page.locator('[data-test="username"]').fill(username);
+  await page.locator('[data-test="password"]').fill(password);
+  await page.locator('[data-test="login-button"]').click();
+  await page.waitForURL(/\/inventory\.html/);
+
+  // Save authenticated state for all tests (skips UI login on every test!)
+  await context.storageState({ path: path.join(authDir, 'user.json') });
+  await context.storageState({ path: path.join(authDir, 'admin.json') });
+
+  await browser.close();
 }

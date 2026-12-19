@@ -1,0 +1,13 @@
+{
+  "product": "Sauce Labs Backpack",
+  "customer": {
+    "firstName": "Baji",
+    "lastName": "QE",
+    "postalCode": "500081"
+  },
+  "messages": {
+    "orderComplete": "Thank you for your order!",
+    "firstNameRequired": "Error: First Name is required",
+    "postalCodeRequired": "Error: Postal Code is required"
+  }
+}

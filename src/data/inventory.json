@@ -1,0 +1,8 @@
+{
+  "expectedProductCount": 6,
+  "sortOptions": {
+    "nameDesc": "za",
+    "priceLowToHigh": "lohi",
+    "priceHighToLow": "hilo"
+  }
+}

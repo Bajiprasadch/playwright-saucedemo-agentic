@@ -1,0 +1,39 @@
+import { Page, Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
+
+export class InventoryPage extends BasePage {
+  readonly inventoryItems: Locator;
+  readonly itemNames: Locator;
+  readonly itemPrices: Locator;
+  readonly sortDropdown: Locator;
+
+  constructor(page: Page) {
+    super(page);
+    this.inventoryItems = page.locator('[data-test="inventory-item"]');
+    this.itemNames = page.locator('[data-test="inventory-item-name"]');
+    this.itemPrices = page.locator('[data-test="inventory-item-price"]');
+    this.sortDropdown = page.locator('[data-test="product-sort-container"]');
+  }
+
+  // Direct navigation to /inventory.html (reuses pre-authenticated storageState)
+  async open(): Promise<void> {
+    await this.page.goto('/inventory.html');
+  }
+
+  // Select sort value: "az", "za", "lohi", or "hilo"
+  async sortByValue(value: 'az' | 'za' | 'lohi' | 'hilo'): Promise<void> {
+    await this.sortDropdown.selectOption(value);
+  }
+
+  // Return all visible product names as trimmed strings
+  async getProductNames(): Promise<string[]> {
+    const texts = await this.itemNames.allTextContents();
+    return texts.map((text) => text.trim());
+  }
+
+  // Parse "$29.99" strings into real numbers so numeric sorting is verified accurately
+  async getProductPrices(): Promise<number[]> {
+    const texts = await this.itemPrices.allTextContents();
+    return texts.map((text) => parseFloat(text.replace('$', '').trim()));
+  }
+}

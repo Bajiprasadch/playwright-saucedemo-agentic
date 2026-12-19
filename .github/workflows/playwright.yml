@@ -45,7 +45,7 @@ jobs:
 
       - name: Run tests
         run: |
-          PROJECT="${{ github.event.inputs.project || 'smoke' }}"
+          PROJECT="${{ github.event.inputs.project || 'all' }}"
           if [ "$PROJECT" = "all" ]; then
             npx playwright test
           else
